@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panal · La plataforma todo-en-uno para comunidades de emprendedores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        colors: {
+          primary: '#4f46e5',
+          accent: '#7c3aed',
+          base: '#05060f',
+          surface: '#0d1224',
+        },
+        boxShadow: {
+          glow: '0 0 60px rgba(124, 58, 237, 0.35)',
+          card: '0 20px 60px rgba(0,0,0,0.45)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #05060f;
+    color: #f8fafc;
+    overflow-x: hidden;
+  }
+
+  /* Gradient text */
+  .text-gradient {
+    background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Floating hero cards */
+  @keyframes float-card {
+    0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+    50% { transform: translateY(-16px) rotate(var(--rot, 0deg)); }
+  }
+  .float-card {
+    animation: float-card var(--dur, 7s) ease-in-out infinite;
+    will-change: transform;
+  }
+  /* Sparkles */
+  @keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+  .sparkle {
+    position: absolute;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(255,255,255,0.95), rgba(124,58,237,0) 70%);
+    animation: sparkle 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* Typing indicator dots */
+  @keyframes bounce-dot {
+    0%, 100% { transform: translateY(0); opacity: 0.35; }
+    50% { transform: translateY(-4px); opacity: 1; }
+  }
+  .typing-dot {
+    animation: bounce-dot 1.2s ease-in-out infinite;
+  }
+
+  /* Animated progress bar */
+  @keyframes bar-grow {
+    0%, 100% { width: 35%; }
+    50% { width: 88%; }
+  }
+  .bar-anim {
+    animation: bar-grow 5s ease-in-out infinite;
+  }
+
+  /* Hero entrance */
+  @keyframes hero-enter {
+    from { opacity: 0; transform: translateY(28px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .hero-enter {
+    opacity: 0;
+    animation: hero-enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* Orbit ring behind central card */
+  @keyframes spin-slow {
+    to { transform: rotate(360deg); }
+  }
+  .orbit-ring {
+    animation: spin-slow 22s linear infinite;
+    background: conic-gradient(from 0deg, transparent, rgba(129,140,248,0.5), transparent 35%, transparent 65%, rgba(244,114,182,0.5), transparent);
+  }
+  @keyframes spin-slow-reverse {
+    to { transform: rotate(-360deg); }
+  }
+  .orbit-ring-2 {
+    animation: spin-slow-reverse 30s linear infinite;
+    background: conic-gradient(from 90deg, transparent, rgba(124,58,237,0.35), transparent 50%);
+  }
+
+  /* Shimmer sweep on central card */
+  @keyframes shimmer-sweep {
+    0% { transform: translateX(-130%) skewX(-12deg); }
+    100% { transform: translateX(130%) skewX(-12deg); }
+  }
+  .shimmer { position: relative; overflow: hidden; }
+  .shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,0.10) 50%, transparent 70%);
+    animation: shimmer-sweep 4.5s ease-in-out infinite;
+    animation-delay: 1.2s;
+  }
+
+  /* Live pulse ring */
+  @keyframes ring-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+    100% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+  }
+
+  /* Animated blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.45;
+    animation: float 18s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(40px, -60px) scale(1.1); }
+    66% { transform: translate(-30px, 40px) scale(0.95); }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* Glass card */
+  .glass {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Feature card hover */
+  .feature-card {
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .feature-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(124, 58, 237, 0.5);
+    box-shadow: 0 24px 60px rgba(79, 70, 229, 0.25);
+  }
+  .feature-icon {
+    transition: transform 0.35s ease, color 0.35s ease;
+  }
+  .feature-card:hover .feature-icon {
+    transform: scale(1.12) rotate(-4deg);
+  }
+
+  /* Glow border */
+  .glow-border {
+    position: relative;
+  }
+  .glow-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(124,58,237,0.6), rgba(79,70,229,0), rgba(244,114,182,0.4));
+    z-index: -1;
+    opacity: 0.6;
+  }
+
+  /* Pulse dot */
+  .pulse-dot {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+    70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+
+  /* Marquee */
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    animation: marquee 28s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Mock screen bars */
+  .skeleton {
+    background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+  }
+
+  /* Star rating glow */
+  .star-fill { color: #f59e0b; filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.5)); }
+
+  /* Number counter */
+  .counter { font-variant-numeric: tabular-nums; }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: #05060f; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #4f46e5, #7c3aed); border-radius: 10px; }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- Background ambience -->
+<div class="fixed inset-0 -z-10 overflow-hidden">
+  <div class="blob w-[480px] h-[480px] bg-indigo-600 top-[-10%] left-[-10%]"></div>
+  <div class="blob w-[420px] h-[420px] bg-purple-600 top-[20%] right-[-12%]" style="animation-delay: -6s;"></div>
+  <div class="blob w-[380px] h-[380px] bg-pink-500 bottom-[-10%] left-[20%]" style="animation-delay: -12s;"></div>
+  <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0); background-size: 32px 32px;"></div>
+</div>
+
+<!-- ===== Navbar ===== -->
+<header class="fixed top-0 inset-x-0 z-50">
+  <nav class="mx-auto max-w-7xl flex items-center justify-between px-6 lg:px-10 py-4 mt-3 glass rounded-2xl shadow-card">
+    <a href="#top" class="flex items-center gap-2.5">
+      <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-accent shadow-glow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      </span>
+      <span class="text-lg font-extrabold tracking-tight">Panal</span>
+    </a>
+    <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-300">
+      <a href="#funciones" class="hover:text-white transition">Funciones</a>
+      <a href="#modulos" class="hover:text-white transition">Módulos</a>
+      <a href="#comunidad" class="hover:text-white transition">Comunidad</a>
+      <a href="#seguridad" class="hover:text-white transition">Seguridad</a>
+    </div>
+    <a href="#funciones" class="hidden sm:inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-5 py-2.5 text-sm font-semibold text-white shadow-glow hover:brightness-110 transition">
+      Explorar funciones
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </nav>
+</header>
+
+<!-- ===== Hero ===== -->
+<section id="top" class="relative px-6 pt-44 pb-28 lg:pt-56 lg:pb-40">
+  <div class="mx-auto max-w-7xl">
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div class="text-center lg:text-left">
+        <div class="reveal is-visible inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-semibold text-slate-300 mb-8">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          Plataforma todo-en-uno para comunidades
+        </div>
+        <h1 class="reveal is-visible text-4xl sm:text-6xl lg:text-6xl xl:text-7xl font-extrabold leading-[1.05] tracking-tight">
+          Hacé crecer tu comunidad de
+          <span class="text-gradient">emprendedores</span>
+          desde un solo lugar
+        </h1>
+        <p class="reveal is-visible reveal-delay-1 mt-6 text-lg lg:text-xl text-slate-400 max-w-2xl mx-auto lg:mx-0">
+          Panal reúne feed social, validación de ideas, networking, marketplace, eventos, chat por canales y mucho más
+          en una experiencia premium, pensada para comunidades que quieren profesionalizarse.
+        </p>
+        <div class="reveal is-visible reveal-delay-2 mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+          <a href="#funciones" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-7 py-3.5 text-sm font-semibold text-white shadow-glow hover:brightness-110 transition">
+            Ver todas las funciones
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="#modulos" class="inline-flex items-center gap-2 rounded-xl glass px-7 py-3.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition">
+            Recorrer módulos
+          </a>
+        </div>
+      </div>
+
+      <!-- Animated hero visual -->
+      <div id="hero-visual" class="reveal is-visible reveal-delay-2 relative hidden lg:block h-[480px]">
+        <div class="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/25 via-accent/15 to-pink-500/20 blur-3xl"></div>
+
+        <!-- Orbit rings behind central card -->
+        <div class="orbit-ring absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full opacity-50" style="mask: radial-gradient(circle, transparent 60%, black 61%, black 63%, transparent 64%);"></div>
+        <div class="orbit-ring-2 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full opacity-40" style="mask: radial-gradient(circle, transparent 68%, black 69%, black 70%, transparent 71%);"></div>
+
+        <!-- Sparkles -->
+        <span class="sparkle w-2 h-2" style="top: 6%; left: 38%; animation-delay: 0s;"></span>
+        <span class="sparkle w-1.5 h-1.5" style="top: 28%; left: 8%; animation-delay: 0.8s;"></span>
+        <span class="sparkle w-2.5 h-2.5" style="top: 60%; left: 92%; animation-delay: 1.4s;"></span>
+        <span class="sparkle w-1.5 h-1.5" style="top: 85%; left: 45%; animation-delay: 2.1s;"></span>
+        <span class="sparkle w-2 h-2" style="top: 12%; left: 88%; animation-delay: 1.7s;"></span>
+        <span class="sparkle w-1.5 h-1.5" style="top: 48%; left: 4%; animation-delay: 0.4s;"></span>
+
+        <!-- Central card: community -->
+        <div class="hero-card absolute w-72" style="left: calc(50% - 144px); top: calc(50% - 96px);">
+          <div class="hero-enter" style="animation-delay: 0.15s;">
+            <div class="float-card shimmer glass rounded-2xl shadow-card p-6" style="--dur: 7s;">
+              <div class="flex items-center gap-3 mb-4">
+                <span class="flex -space-x-2">
+                  <span class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 ring-2 ring-base"></span>
+                  <span class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 ring-2 ring-base"></span>
+                  <span class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-400 to-orange-500 ring-2 ring-base"></span>
+                </span>
+                <div>
+                  <p class="text-sm font-bold">+248 miembros</p>
+                  <p class="text-xs text-slate-400">activos esta semana</p>
+                </div>
+              </div>
+              <div class="h-2 rounded skeleton mb-2 bar-anim"></div>
+              <div class="h-2 w-2/3 rounded skeleton"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating: idea validation -->
+        <div class="hero-card absolute top-0 right-0 w-56">
+          <div class="hero-enter" style="animation-delay: 0.45s;">
+            <div class="float-card glass rounded-2xl shadow-card p-4" style="--dur: 8s; animation-delay: -2s; --rot: 2deg;">
+              <p class="text-xs font-semibold text-violet-400 mb-1">Validación de ideas</p>
+              <p class="text-sm font-bold mb-2">App para coordinar envíos</p>
+              <div class="flex items-center gap-1 text-amber-400 text-xs">★★★★★ <span class="text-slate-300 ml-1">9.2/10</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating: chat -->
+        <div class="hero-card absolute bottom-16 left-0 w-60">
+          <div class="hero-enter" style="animation-delay: 0.6s;">
+            <div class="float-card glass rounded-2xl shadow-card p-4" style="--dur: 9s; animation-delay: -4s; --rot: -1.5deg;">
+              <p class="text-xs font-semibold text-cyan-400 mb-1"># Marketing</p>
+              <p class="text-sm mb-2">"¿Alguien sabe de Meta Ads?" 👀</p>
+              <div class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 typing-dot" style="animation-delay: 0s;"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 typing-dot" style="animation-delay: 0.2s;"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 typing-dot" style="animation-delay: 0.4s;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating: notification -->
+        <div class="hero-card absolute bottom-0 right-2 w-56">
+          <div class="hero-enter" style="animation-delay: 0.3s;">
+            <div class="float-card glass rounded-2xl shadow-card p-4 flex items-center gap-3" style="--dur: 7.5s; animation-delay: -1s; --rot: 1.5deg;">
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center flex-shrink-0">✓</span>
+              <p class="text-xs">3 nuevas postulaciones a tu búsqueda</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating: live event badge -->
+        <div class="hero-card absolute top-24 left-0">
+          <div class="hero-enter" style="animation-delay: 0.75s;">
+            <div class="float-card glass rounded-2xl shadow-card px-4 py-2 flex items-center gap-2" style="--dur: 6.5s; animation-delay: -3s; --rot: -2deg;">
+              <span class="relative w-2 h-2 rounded-full bg-emerald-400" style="animation: ring-pulse 2s ease-out infinite;"></span>
+              <span class="text-xs font-semibold">Evento en vivo ahora</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating: eventos -->
+        <div class="hero-card absolute top-2 left-28 w-52">
+          <div class="hero-enter" style="animation-delay: 0.9s;">
+            <div class="float-card glass rounded-2xl shadow-card p-3 flex items-center gap-3" style="--dur: 8.5s; animation-delay: -5s; --rot: -1deg;">
+              <div class="flex flex-col items-center justify-center w-10 h-10 rounded-lg bg-orange-500/10 border border-orange-500/20 flex-shrink-0">
+                <span class="text-sm font-extrabold leading-none">14</span>
+                <span class="text-[9px] font-semibold uppercase text-orange-400">Jul</span>
+              </div>
+              <div>
+                <p class="text-xs font-semibold">Taller de Ventas</p>
+                <p class="text-[11px] text-slate-400">Hoy a las 18:00</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating: base de conocimiento -->
+        <div class="hero-card absolute bottom-28 right-0 w-48">
+          <div class="hero-enter" style="animation-delay: 1.05s;">
+            <div class="float-card glass rounded-2xl shadow-card p-3 flex items-center gap-3" style="--dur: 7.2s; animation-delay: -2.5s; --rot: 2.5deg;">
+              <span class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center flex-shrink-0 text-sm">📘</span>
+              <div>
+                <p class="text-xs font-semibold">Nueva guía publicada</p>
+                <p class="text-[11px] text-slate-400">Base de conocimiento</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating: marketplace -->
+        <div class="hero-card absolute bottom-36 left-20 w-44">
+          <div class="hero-enter" style="animation-delay: 1.2s;">
+            <div class="float-card glass rounded-2xl shadow-card p-3" style="--dur: 9.5s; animation-delay: -1.5s; --rot: 1deg;">
+              <p class="text-xs font-semibold mb-1">Diseño de logos</p>
+              <div class="flex items-center gap-1 text-amber-400 text-[11px]">★★★★★ <span class="text-slate-300 ml-1">4.9</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat strip -->
+    <div class="reveal is-visible reveal-delay-3 mt-20 grid grid-cols-2 sm:grid-cols-4 gap-px rounded-2xl overflow-hidden glass max-w-4xl mx-auto">
+      <div class="px-6 py-6 text-center">
+        <p class="text-3xl font-extrabold counter">12</p>
+        <p class="text-xs text-slate-400 mt-1">Módulos integrados</p>
+      </div>
+      <div class="px-6 py-6 text-center">
+        <p class="text-3xl font-extrabold counter">1</p>
+        <p class="text-xs text-slate-400 mt-1">Plataforma unificada</p>
+      </div>
+      <div class="px-6 py-6 text-center">
+        <p class="text-3xl font-extrabold counter">100%</p>
+        <p class="text-xs text-slate-400 mt-1">Personalizable</p>
+      </div>
+      <div class="px-6 py-6 text-center">
+        <p class="text-3xl font-extrabold counter">24/7</p>
+        <p class="text-xs text-slate-400 mt-1">Disponible para tu comunidad</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- App preview mock -->
+  <div class="reveal is-visible reveal-delay-4 mx-auto max-w-5xl mt-20">
+    <div class="glow-border rounded-2xl">
+      <div class="rounded-2xl glass shadow-card overflow-hidden">
+        <div class="flex items-center gap-2 px-4 py-3 border-b border-white/5">
+          <span class="w-3 h-3 rounded-full bg-red-400/70"></span>
+          <span class="w-3 h-3 rounded-full bg-yellow-400/70"></span>
+          <span class="w-3 h-3 rounded-full bg-green-400/70"></span>
+          <span class="ml-3 text-xs text-slate-500">panal.app/feed</span>
+        </div>
+        <div class="flex">
+          <!-- sidebar -->
+          <div class="hidden sm:flex w-48 flex-col gap-3 p-4 border-r border-white/5 bg-black/20">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-accent"></span>
+              <span class="text-sm font-bold">Panal</span>
+            </div>
+            <div class="rounded-lg bg-gradient-to-r from-primary to-accent px-3 py-2 text-xs font-semibold">Feed</div>
+            <div class="rounded-lg px-3 py-2 text-xs text-slate-400 skeleton bg-clip-text">Validación de Ideas</div>
+            <div class="rounded-lg px-3 py-2 text-xs text-slate-400">Busco Socio</div>
+            <div class="rounded-lg px-3 py-2 text-xs text-slate-400">Necesito Ayuda</div>
+            <div class="rounded-lg px-3 py-2 text-xs text-slate-400">Marketplace</div>
+            <div class="rounded-lg px-3 py-2 text-xs text-slate-400">Eventos</div>
+            <div class="rounded-lg px-3 py-2 text-xs text-slate-400">Chat</div>
+          </div>
+          <!-- content -->
+          <div class="flex-1 p-6 space-y-4">
+            <div class="h-3 w-2/5 rounded skeleton"></div>
+            <div class="rounded-xl border border-white/5 p-4 space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-purple-500"></span>
+                <div class="space-y-1.5">
+                  <div class="h-2.5 w-32 rounded skeleton"></div>
+                  <div class="h-2 w-20 rounded skeleton"></div>
+                </div>
+              </div>
+              <div class="h-2.5 w-full rounded skeleton"></div>
+              <div class="h-2.5 w-3/4 rounded skeleton"></div>
+              <div class="flex gap-4 pt-1 text-xs text-slate-500">
+                <span>♥ 24</span><span>💬 8</span><span>↗ 3</span>
+              </div>
+            </div>
+            <div class="rounded-xl border border-white/5 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="h-2.5 w-40 rounded skeleton"></div>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">★ 8.7/10</span>
+              </div>
+              <div class="h-2.5 w-full rounded skeleton"></div>
+              <div class="h-2.5 w-2/3 rounded skeleton"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Marquee ===== -->
+<section class="border-y border-white/5 py-6 overflow-hidden">
+  <div class="marquee-track text-slate-500 font-semibold text-sm uppercase tracking-widest">
+    <span>Feed social</span><span>·</span>
+    <span>Validación de ideas</span><span>·</span>
+    <span>Busco socio</span><span>·</span>
+    <span>Necesito ayuda</span><span>·</span>
+    <span>Marketplace</span><span>·</span>
+    <span>Base de conocimiento</span><span>·</span>
+    <span>Eventos y meetups</span><span>·</span>
+    <span>Chat por canales</span><span>·</span>
+    <span>Notificaciones</span><span>·</span>
+    <span>Perfiles</span><span>·</span>
+    <span>Administración</span><span>·</span>
+    <!-- duplicate for seamless loop -->
+    <span>Feed social</span><span>·</span>
+    <span>Validación de ideas</span><span>·</span>
+    <span>Busco socio</span><span>·</span>
+    <span>Necesito ayuda</span><span>·</span>
+    <span>Marketplace</span><span>·</span>
+    <span>Base de conocimiento</span><span>·</span>
+    <span>Eventos y meetups</span><span>·</span>
+    <span>Chat por canales</span><span>·</span>
+    <span>Notificaciones</span><span>·</span>
+    <span>Perfiles</span><span>·</span>
+    <span>Administración</span>
+  </div>
+</section>
+
+<!-- ===== Funciones (Bento grid) ===== -->
+<section id="funciones" class="px-6 py-28 lg:py-36">
+  <div class="mx-auto max-w-7xl">
+    <div class="reveal text-center max-w-2xl mx-auto mb-16">
+      <p class="text-sm font-semibold text-accent uppercase tracking-widest mb-3">Todo en un solo lugar</p>
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Una suite completa para tu comunidad</h2>
+      <p class="mt-4 text-slate-400">Cada módulo de Panal está diseñado para que los miembros se conecten, aprendan, vendan y crezcan juntos.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <!-- Feed -->
+      <div class="reveal feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Feed social</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Publicaciones de texto, imágenes, videos, archivos, links y encuestas. Likes, comentarios, compartidos y guardados para no perder nada importante.</p>
+      </div>
+
+      <!-- Ideas -->
+      <div class="reveal reveal-delay-1 feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-violet-500/10 text-violet-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Validación de ideas</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Los miembros publican sus ideas, reciben votos, comentarios y una valoración de 1 a 10 estrellas de la comunidad. Marcá "me interesa" para seguir las que más te llaman la atención.</p>
+      </div>
+
+      <!-- Busco socio -->
+      <div class="reveal reveal-delay-2 feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Busco socio</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Publicá búsquedas de cofundadores o colaboradores según habilidades, país y experiencia requerida. Recibí postulaciones y aceptá o rechazá candidatos.</p>
+      </div>
+
+      <!-- Necesito ayuda -->
+      <div class="reveal feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12" y2="17"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Necesito ayuda</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Espacio de preguntas y respuestas: "¿Cómo consigo mis primeros clientes?", "¿Qué precio le pongo a mi servicio?". La comunidad responde y vota las respuestas más útiles.</p>
+      </div>
+
+      <!-- Marketplace -->
+      <div class="reveal reveal-delay-1 feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Marketplace de servicios</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Los emprendedores ofrecen sus servicios con categoría e imagen. Reseñas con calificación, solicitudes de contacto y gestión de pedidos.</p>
+      </div>
+
+      <!-- Base de conocimiento -->
+      <div class="reveal reveal-delay-2 feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Base de conocimiento</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Guías, plantillas, casos de estudio, prompts y FAQs creadas por la propia comunidad. Votación, comentarios y artículos favoritos para volver cuando quieras.</p>
+      </div>
+
+      <!-- Eventos -->
+      <div class="reveal feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-orange-500/10 text-orange-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Eventos y meetups</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Cualquier miembro puede crear charlas o talleres con fecha, hora y link de acceso. El resto se anota con un click y queda conectado a la sesión.</p>
+      </div>
+
+      <!-- Chat -->
+      <div class="reveal reveal-delay-1 feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Chat por canales</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Canales temáticos como Marketing, Legal, Tech o Finanzas para conversar en vivo, en lugar de mensajes privados aislados. Mensajes en tiempo real.</p>
+      </div>
+
+      <!-- Notificaciones -->
+      <div class="reveal reveal-delay-2 feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-fuchsia-500/10 text-fuchsia-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Notificaciones</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Avisos al instante cuando alguien vota tu idea, responde tu consulta, se postula a tu búsqueda o se anota a tu evento. Nada se pierde.</p>
+      </div>
+
+      <!-- Perfiles -->
+      <div class="reveal feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Perfiles y networking</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Bio, habilidades, experiencia, redes sociales y proyectos actuales. Seguí a otros miembros y armá tu red dentro de la comunidad.</p>
+      </div>
+
+      <!-- Busqueda -->
+      <div class="reveal reveal-delay-1 feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Búsqueda global</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Encontrá personas, ideas, servicios y artículos desde una sola barra de búsqueda, sin perderte entre módulos.</p>
+      </div>
+
+      <!-- Admin -->
+      <div class="reveal reveal-delay-2 feature-card glass rounded-2xl p-7">
+        <div class="feature-icon w-12 h-12 rounded-xl bg-slate-400/10 text-slate-300 flex items-center justify-center mb-5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 class="text-lg font-bold mb-2">Panel de administración</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">El administrador gestiona todos los usuarios registrados, ve sus datos y puede restablecer contraseñas cuando lo necesiten.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== Módulos destacados (alternating spotlight) ===== -->
+<section id="modulos" class="px-6 py-28 lg:py-36 border-t border-white/5">
+  <div class="mx-auto max-w-7xl space-y-28">
+
+    <div class="reveal text-center max-w-2xl mx-auto">
+      <p class="text-sm font-semibold text-accent uppercase tracking-widest mb-3">En profundidad</p>
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Diseñado para que tu comunidad participe</h2>
+    </div>
+
+    <!-- Spotlight 1: Ideas -->
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal order-2 lg:order-1">
+        <div class="glow-border rounded-2xl">
+          <div class="glass rounded-2xl shadow-card p-6">
+            <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20 mb-4">Tecnología</span>
+            <h4 class="text-xl font-bold mb-2">App de delivery para barrios cerrados</h4>
+            <p class="text-sm text-slate-400 mb-5">Conectar comercios de proximidad con vecinos de countries y barrios privados...</p>
+            <div class="flex items-center gap-1 mb-2">
+              <svg class="w-4 h-4 star-fill" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+              <svg class="w-4 h-4 star-fill" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+              <svg class="w-4 h-4 star-fill" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+              <svg class="w-4 h-4 star-fill" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+              <svg class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>
+              <span class="text-sm font-semibold ml-2">8.4/10</span>
+              <span class="text-xs text-slate-500">· 32 valoraciones</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-slate-500">
+              <span class="flex items-center gap-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg> 56 votos</span>
+              <span class="flex items-center gap-1"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> 14 comentarios</span>
+              <span class="flex items-center gap-1 text-amber-400">★ 19 interesados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1 order-1 lg:order-2">
+        <p class="text-sm font-semibold text-violet-400 uppercase tracking-widest mb-3">Validación de ideas</p>
+        <h3 class="text-2xl sm:text-3xl font-extrabold mb-4">Validá tu próxima idea antes de invertir tiempo y dinero</h3>
+        <p class="text-slate-400 leading-relaxed mb-6">Cada idea publicada recibe feedback real de otros emprendedores: votos a favor o en contra, comentarios con sugerencias y una valoración de 1 a 10 estrellas que muestra qué tan fuerte es el concepto para la comunidad.</p>
+        <ul class="space-y-3 text-sm text-slate-300">
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-400 flex items-center justify-center text-xs">✓</span> Sistema de votos y ranking por popularidad</li>
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-400 flex items-center justify-center text-xs">✓</span> Valoración de 1 a 10 con promedio visible</li>
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-400 flex items-center justify-center text-xs">✓</span> Comentarios y marcado de "me interesa"</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Spotlight 2: Chat por canales -->
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal">
+        <p class="text-sm font-semibold text-cyan-400 uppercase tracking-widest mb-3">Chat por canales</p>
+        <h3 class="text-2xl sm:text-3xl font-extrabold mb-4">Conversaciones en vivo, organizadas por tema</h3>
+        <p class="text-slate-400 leading-relaxed mb-6">En lugar de mensajes privados dispersos, Panal organiza la conversación en canales temáticos como Marketing, Legal, Tech o Finanzas, para que cada consulta llegue a quienes realmente pueden ayudar.</p>
+        <ul class="space-y-3 text-sm text-slate-300">
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-xs">✓</span> Canales temáticos públicos para toda la comunidad</li>
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-xs">✓</span> Mensajes en tiempo real sin recargar la página</li>
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-xs">✓</span> Historial siempre disponible para sumarte cuando quieras</li>
+        </ul>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <div class="glow-border rounded-2xl">
+          <div class="glass rounded-2xl shadow-card p-6">
+            <div class="flex items-center gap-2 mb-4 text-sm font-bold"><span class="text-slate-500">#</span> Marketing</div>
+            <div class="space-y-3">
+              <div class="rounded-2xl bg-white/5 px-4 py-2.5 text-sm max-w-[80%]">
+                <p class="text-xs font-semibold text-cyan-400 mb-1">Lucía Fernández</p>
+                ¿Alguien sabe de Meta Ads para tiendas chicas?
+              </div>
+              <div class="rounded-2xl bg-gradient-to-r from-primary to-accent px-4 py-2.5 text-sm max-w-[80%] ml-auto">
+                <p class="text-xs font-semibold text-white/80 mb-1">Vos</p>
+                Sí, te paso una guía que armamos en la base de conocimiento 👍
+              </div>
+              <div class="rounded-2xl bg-white/5 px-4 py-2.5 text-sm max-w-[80%]">
+                <p class="text-xs font-semibold text-cyan-400 mb-1">Lucía Fernández</p>
+                Genial, gracias!! 🙌
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spotlight 3: Eventos -->
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal order-2 lg:order-1">
+        <div class="glow-border rounded-2xl">
+          <div class="glass rounded-2xl shadow-card p-6 flex gap-4">
+            <div class="flex flex-col items-center justify-center w-16 h-16 rounded-xl bg-orange-500/10 border border-orange-500/20 flex-shrink-0">
+              <span class="text-xl font-extrabold">14</span>
+              <span class="text-[10px] font-semibold uppercase text-orange-400">Jul</span>
+            </div>
+            <div>
+              <span class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-orange-500/10 text-orange-400 border border-orange-500/20 mb-2">Marketing</span>
+              <h4 class="font-bold mb-1">Intro a Meta Ads para emprendedores</h4>
+              <p class="text-sm text-slate-400 mb-3">Charla en vivo con ejemplos reales de campañas.</p>
+              <button class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-500/30 text-emerald-400">✓ Voy a asistir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1 order-1 lg:order-2">
+        <p class="text-sm font-semibold text-orange-400 uppercase tracking-widest mb-3">Eventos y meetups</p>
+        <h3 class="text-2xl sm:text-3xl font-extrabold mb-4">Cualquiera puede dar una clase y compartirla</h3>
+        <p class="text-slate-400 leading-relaxed mb-6">Si un miembro de la comunidad quiere dar una charla sobre lo que sabe, simplemente la publica con título, descripción, categoría, fecha/hora y el link de acceso. El resto se anota con un solo click.</p>
+        <ul class="space-y-3 text-sm text-slate-300">
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-orange-500/15 text-orange-400 flex items-center justify-center text-xs">✓</span> Cualquier miembro puede crear un evento</li>
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-orange-500/15 text-orange-400 flex items-center justify-center text-xs">✓</span> Próximos y pasados, filtrados por categoría</li>
+          <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-orange-500/15 text-orange-400 flex items-center justify-center text-xs">✓</span> Confirmación de asistencia y aviso al organizador</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== Comunidad / social proof informativo ===== -->
+<section id="comunidad" class="px-6 py-28 lg:py-36 border-t border-white/5">
+  <div class="mx-auto max-w-5xl text-center">
+    <p class="reveal text-sm font-semibold text-accent uppercase tracking-widest mb-3">Pensado para crecer en comunidad</p>
+    <h2 class="reveal text-3xl sm:text-5xl font-extrabold tracking-tight mb-6">Cada función conecta a tu comunidad</h2>
+    <p class="reveal reveal-delay-1 text-slate-400 max-w-2xl mx-auto mb-16">
+      Desde el primer post en el feed hasta la primera idea validada, el primer socio encontrado o la primera clase grabada:
+      Panal acompaña todo el recorrido del emprendedor dentro de tu comunidad.
+    </p>
+
+    <div class="grid sm:grid-cols-3 gap-5">
+      <div class="reveal glass rounded-2xl p-8 text-left">
+        <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h4 class="font-bold mb-2">Una sola plataforma</h4>
+        <p class="text-sm text-slate-400">Reemplazá grupos de WhatsApp, planillas y carpetas sueltas por un único espacio organizado.</p>
+      </div>
+      <div class="reveal reveal-delay-1 glass rounded-2xl p-8 text-left">
+        <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h4 class="font-bold mb-2">Identidad propia</h4>
+        <p class="text-sm text-slate-400">Marca, branding y experiencia adaptados a la identidad de tu comunidad.</p>
+      </div>
+      <div class="reveal reveal-delay-2 glass rounded-2xl p-8 text-left">
+        <div class="w-10 h-10 rounded-lg bg-fuchsia-500/10 text-fuchsia-400 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+        </div>
+        <h4 class="font-bold mb-2">Participación activa</h4>
+        <p class="text-sm text-slate-400">Notificaciones, votos y rankings que motivan a que los miembros vuelvan todos los días.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Seguridad ===== -->
+<section id="seguridad" class="px-6 py-28 lg:py-36 border-t border-white/5">
+  <div class="mx-auto max-w-7xl grid lg:grid-cols-2 gap-14 items-center">
+    <div class="reveal">
+      <p class="text-sm font-semibold text-accent uppercase tracking-widest mb-3">Cuentas y administración</p>
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-6">Acceso seguro y control total para administradores</h2>
+      <p class="text-slate-400 leading-relaxed mb-8">
+        El registro de nuevos miembros incluye verificación anti-bots y las contraseñas se almacenan de forma segura.
+        Desde el panel de administración, los responsables de la comunidad pueden ver a todos los usuarios registrados
+        y restablecer contraseñas cuando alguien lo necesite.
+      </p>
+      <ul class="space-y-4 text-sm text-slate-300">
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs mt-0.5">✓</span>
+          <span>Inicio de sesión con contraseñas cifradas</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs mt-0.5">✓</span>
+          <span>Verificación de seguridad (captcha) al crear una cuenta</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs mt-0.5">✓</span>
+          <span>Panel de usuarios exclusivo para administradores</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs mt-0.5">✓</span>
+          <span>Restablecimiento de contraseñas desde el panel admin</span>
+        </li>
+      </ul>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="glow-border rounded-2xl">
+        <div class="glass rounded-2xl shadow-card p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h4 class="font-bold">Usuarios</h4>
+            <span class="text-xs px-2 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Solo administradores</span>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between border-b border-white/5 pb-3">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500"></span>
+                <div>
+                  <p class="text-sm font-semibold">Ana García <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300">Administrador</span></p>
+                  <p class="text-xs text-slate-500">ana@example.com</p>
+                </div>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-lg border border-white/10 text-slate-400">Cambiar contraseña</span>
+            </div>
+            <div class="flex items-center justify-between border-b border-white/5 pb-3">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500"></span>
+                <div>
+                  <p class="text-sm font-semibold">Luis Pérez</p>
+                  <p class="text-xs text-slate-500">luis@example.com</p>
+                </div>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-lg border border-white/10 text-slate-400">Cambiar contraseña</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-400 to-orange-500"></span>
+                <div>
+                  <p class="text-sm font-semibold">Lucía Fernández</p>
+                  <p class="text-xs text-slate-500">lucia@example.com</p>
+                </div>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-lg border border-white/10 text-slate-400">Cambiar contraseña</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA final ===== -->
+<section class="px-6 py-28">
+  <div class="reveal mx-auto max-w-5xl text-center glow-border rounded-3xl">
+    <div class="rounded-3xl glass shadow-card px-8 py-16 lg:py-24">
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-6">
+        Todo lo que tu comunidad necesita,
+        <span class="text-gradient">en un solo lugar</span>
+      </h2>
+      <p class="text-slate-400 max-w-xl mx-auto mb-10">
+        Feed, ideas, socios, ayuda, marketplace, conocimiento, eventos, chat, notificaciones, perfiles, búsqueda y administración:
+        todo integrado en Panal.
+      </p>
+      <a href="#funciones" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-8 py-4 text-sm font-semibold text-white shadow-glow hover:brightness-110 transition">
+        Volver a explorar funciones
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="px-6 py-12 border-t border-white/5">
+  <div class="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-6">
+    <a href="#top" class="flex items-center gap-2.5">
+      <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-accent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      </span>
+      <span class="text-lg font-extrabold tracking-tight">Panal</span>
+    </a>
+    <p class="text-sm text-slate-500 text-center">La plataforma todo-en-uno para comunidades de emprendedores.</p>
+    <div class="flex items-center gap-6 text-sm text-slate-400">
+      <a href="#funciones" class="hover:text-white transition">Funciones</a>
+      <a href="#modulos" class="hover:text-white transition">Módulos</a>
+      <a href="#seguridad" class="hover:text-white transition">Seguridad</a>
+    </div>
+  </div>
+  <p class="text-center text-xs text-slate-600 mt-8">Página informativa de funciones. No incluye información de precios.</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+</script>
+
+</body>
+</html>
